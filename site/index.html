@@ -1,0 +1,2421 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#050C09">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://raw.githubusercontent.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Oxanium:wght@700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<meta name="description" content="Ouro por kill na dex do PokeAlliance.">
+<title>Alliance Farm</title>
+<style>
+  /* Card: article.card ou button.card
+       img.sprite + div.miolo
+       h3.nome, div.tipos > span.pill (propriedade --cor),
+       p.ouro, p.drop. Opcional: data-marco no card da grade.
+     Tipo: #tipos > button[data-tipo][aria-pressed] > span.amostra (--cor).
+     Sugestao: #sugestoes > [role=option].
+     Ficha: #ficha-corpo com p.ouro e ul.drops > li
+       span.drop-nome, span.drop-meta, span.barra > span (--parte de 0 a 1).
+     #usando e #recomendado ficam sem filhos para o texto de vazio. */
+
+  :root {
+    color-scheme: dark;
+    --fundo: #0c121c;
+    --superficie: #151d2e;
+    --borda: #2a3a52;
+    --texto: #e7eef8;
+    --fraco: #93a4bb;
+    --ouro: #e2b657;
+    --tinta: #1a1408;
+    --hover: #243044;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html { background: var(--fundo); }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--fundo);
+    color: var(--texto);
+    font: 16px/1.45 "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, p { margin: 0; }
+
+  button, input { font: inherit; color: inherit; touch-action: manipulation; }
+
+  button { cursor: pointer; }
+
+  :focus { outline: none; }
+
+  :focus-visible {
+    outline: 2px solid var(--ouro);
+    outline-offset: 2px;
+  }
+
+  ::placeholder { color: var(--fraco); opacity: 1; }
+
+  ::selection { background: var(--ouro); color: var(--tinta); }
+
+  input:-webkit-autofill {
+    -webkit-text-fill-color: var(--texto);
+    caret-color: var(--texto);
+    box-shadow: 0 0 0 1000px var(--superficie) inset;
+  }
+
+  .pular {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .pular:focus {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 50;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    overflow: visible;
+    padding: 8px 12px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    background: var(--superficie);
+    color: var(--texto);
+    border: 1px solid var(--ouro);
+    border-radius: 8px;
+  }
+
+  .topo {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--fundo);
+    border-bottom: 1px solid var(--borda);
+  }
+
+  .topo-miolo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 12px 16px;
+  }
+
+  h1 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+  }
+
+  h1::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    background: var(--ouro);
+    flex: 0 0 auto;
+  }
+
+  .linha {
+    margin-top: 2px;
+    color: var(--fraco);
+    font-size: 0.875rem;
+  }
+
+  main {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+    display: grid;
+    gap: 28px;
+  }
+
+  h2 {
+    font-size: 1rem;
+    font-weight: 650;
+    letter-spacing: 0.01em;
+  }
+
+  .aviso {
+    padding: 12px 14px;
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+  }
+
+  .decisao, .dex { display: grid; gap: 12px; }
+
+  .bloco {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .campo { min-width: 0; }
+
+  .rotulo {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--fraco);
+    font-size: 0.875rem;
+  }
+
+  .combo { position: relative; }
+
+  input[type="text"],
+  input[type="search"] {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 12px;
+    background: var(--superficie);
+    color: var(--texto);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+  }
+
+  #sugestoes {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    max-height: 240px;
+    overflow: auto;
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+  }
+
+  #sugestoes[hidden] { display: none !important; }
+
+  #sugestoes [role="option"] {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  #sugestoes [role="option"][aria-selected="true"],
+  #sugestoes button[aria-selected="true"] {
+    background: var(--hover);
+  }
+
+  #sugestoes button {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 10px;
+    text-align: left;
+    font-weight: 500;
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+  }
+
+  #sugestoes button:hover,
+  #sugestoes [role="option"]:hover {
+    background: var(--hover);
+  }
+
+  #zona {
+    display: flex;
+    gap: 2px;
+    width: 100%;
+    padding: 3px;
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+  }
+
+  #zona button {
+    flex: 1 1 0;
+    min-height: 44px;
+    padding: 8px 12px;
+    background: transparent;
+    color: var(--texto);
+    border: 0;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+
+  #zona button:hover:not([aria-pressed="true"]) { background: var(--hover); }
+
+  #marcos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  #marcos button,
+  #tipos button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 8px 14px;
+    background: var(--superficie);
+    color: var(--texto);
+    border: 1px solid var(--borda);
+    border-radius: 999px;
+    font-weight: 600;
+  }
+
+  #marcos button:hover:not([aria-pressed="true"]),
+  #tipos button:hover:not([aria-pressed="true"]) {
+    border-color: var(--ouro);
+  }
+
+  #zona button[aria-pressed="true"],
+  #marcos button[aria-pressed="true"],
+  #tipos button[aria-pressed="true"] {
+    background: var(--ouro);
+    color: var(--tinta);
+    border-color: var(--ouro);
+  }
+
+  .contagem {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    color: var(--fraco);
+    font-weight: 600;
+  }
+
+  .contagem:empty { display: none; }
+
+  button[aria-pressed="true"] .contagem { color: var(--tinta); }
+
+  #tipos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-content: flex-start;
+  }
+
+  #tipos:empty { min-height: 0; }
+
+  .amostra,
+  #tipos .cor {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    background: var(--cor, var(--fraco));
+    flex: 0 0 auto;
+    display: inline-block;
+  }
+
+  button[aria-pressed="true"] .amostra,
+  #tipos button[aria-pressed="true"] .cor {
+    box-shadow: inset 0 0 0 1px var(--tinta);
+  }
+
+  #tipos button[aria-pressed="true"] { border-color: var(--cor, var(--acento)); }
+
+  #motivo {
+    color: var(--fraco);
+    font-size: 0.875rem;
+  }
+
+  #vazio {
+    color: var(--fraco);
+    padding: 8px 0 0;
+  }
+
+  #vazio[hidden] { display: none !important; }
+
+  .grade {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: 1fr;
+  }
+
+  button.card {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 4px;
+    align-items: center;
+    align-content: start;
+    justify-items: start;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    padding: 12px;
+    background: var(--superficie);
+    color: var(--texto);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    text-align: left;
+    font-weight: 400;
+  }
+
+  button.card > img,
+  button.card > .iniciais {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    width: 72px;
+    height: 72px;
+    align-self: center;
+  }
+
+  button.card > img {
+    display: block;
+    object-fit: contain;
+  }
+
+  button.card > .nome,
+  button.card > .tipos,
+  button.card > .ouro,
+  button.card > .drop {
+    grid-column: 2;
+    min-width: 0;
+    max-width: 100%;
+    margin-top: 0;
+  }
+
+  button.card.recomendado { box-shadow: inset 3px 0 0 var(--ouro); }
+
+  article#usando,
+  article#recomendado {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 104px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+
+  #usando:empty,
+  #recomendado:empty {
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    color: var(--fraco);
+  }
+
+  #usando:empty::before { content: none; }
+
+  #recomendado:empty::before { content: none; }
+
+  .vazio-uso {
+    margin: 0;
+    color: var(--fraco);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 104px;
+    border: 1px dashed var(--borda);
+    border-radius: 16px;
+    padding: 16px;
+  }
+
+  #grade .card:hover { border-color: var(--ouro); }
+
+  #grade .card[data-marco="lenda"] { box-shadow: inset 3px 0 0 #e2b657; }
+  #grade .card[data-marco="elite"] { box-shadow: inset 3px 0 0 #c9d4e4; }
+  #grade .card[data-marco="forte"] { box-shadow: inset 3px 0 0 #8eb4d4; }
+  #grade .card[data-marco="solido"] { box-shadow: inset 3px 0 0 #93a4bb; }
+  #grade .card[data-marco="miudo"] { box-shadow: inset 3px 0 0 #b7c3d4; }
+
+  .sprite,
+  button.card > img {
+    background: var(--fundo);
+    border-radius: 8px;
+  }
+
+  .iniciais {
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    background: var(--fundo);
+    color: var(--ouro);
+    font-weight: 700;
+  }
+
+  .iniciais[hidden],
+  button.card > img[hidden] { display: none !important; }
+
+  .miolo { min-width: 0; flex: 1; }
+
+  .nome {
+    font-size: 1rem;
+    font-weight: 650;
+    line-height: 1.25;
+    overflow-wrap: break-word;
+  }
+
+  .tipos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+  }
+
+  .pill,
+  .tipo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 22px;
+    padding: 1px 8px;
+    border: 1px solid var(--cor, var(--borda));
+    border-radius: 999px;
+    color: var(--texto) !important;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+  }
+
+  .ouro {
+    margin-top: 8px;
+    color: var(--ouro);
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  #usando .ouro,
+  #recomendado .ouro { font-size: 1.75rem; }
+
+  .drop {
+    margin-top: 4px;
+    color: var(--fraco);
+    font-size: 0.875rem;
+    overflow-wrap: break-word;
+  }
+
+  #ficha {
+    padding: 0;
+    width: min(640px, calc(100vw - 2rem));
+    max-width: 640px;
+    max-height: min(80vh, 40rem);
+    background: var(--superficie);
+    color: var(--texto);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+  }
+
+  #ficha[open] {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  #ficha::backdrop { background: rgba(6, 10, 16, 0.72); }
+
+  .ficha-topo {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex: 0 0 auto;
+    padding: 16px;
+    border-bottom: 1px solid var(--borda);
+  }
+
+  #ficha-nome {
+    min-width: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+  }
+
+  #fechar {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 8px 12px;
+    background: transparent;
+    color: var(--texto);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    font-weight: 600;
+  }
+
+  #fechar:hover { border-color: var(--ouro); }
+
+  #ficha-corpo {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding: 16px;
+  }
+
+  .drops {
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+  }
+
+  .drops li,
+  .drop-linha {
+    display: grid;
+    gap: 6px;
+  }
+
+  .drop-nome,
+  .drop-texto .item { overflow-wrap: break-word; font-weight: 650; }
+
+  .drop-meta,
+  .drop-texto .chance,
+  .drop-texto .qtd {
+    color: var(--fraco);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  .drop-texto {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    align-items: baseline;
+    margin: 0;
+  }
+
+  .drop-texto .preco,
+  .drop-texto .parte {
+    color: var(--ouro);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  .zonas {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin: 12px 0;
+  }
+
+  .zona-num {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 10px 12px;
+    background: var(--fundo);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+  }
+
+  .zona-num.ativa { border-color: var(--ouro); }
+
+  #ficha-corpo .zona-num .rotulo { margin-bottom: 0; }
+
+  #ficha-corpo .zona-num .ouro {
+    margin-top: 0;
+    font-size: 1.2rem;
+  }
+
+  .drops-titulo {
+    margin: 16px 0 0;
+    font-size: 0.875rem;
+    font-weight: 650;
+    color: var(--fraco);
+  }
+
+  .sem-drop { margin-top: 8px; color: var(--fraco); }
+
+  .trilha,
+  .barra {
+    display: block;
+    height: 6px;
+    background: var(--borda);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .trilha > .barra,
+  .barra > span {
+    display: block;
+    height: 100%;
+    max-width: 100%;
+    background: var(--ouro);
+    border-radius: inherit;
+  }
+
+  .barra > span { width: min(100%, calc(var(--parte, 0) * 100%)); }
+
+  button, .card, input {
+    transition: border-color 120ms linear, background-color 120ms linear;
+  }
+
+  @media (max-width: 720px) {
+    .topo-miolo { align-items: stretch; }
+    .decisao { grid-template-columns: 1fr; }
+    .filtros-baixo { display: grid; gap: 12px; }
+    .grade { grid-template-columns: 1fr; }
+  }
+
+  @media (min-width: 721px) {
+    .topo-miolo { padding: 14px 24px; }
+    main { padding: 24px 24px 56px; }
+    #zona { width: auto; }
+    #zona button { flex: 0 0 auto; min-width: 108px; }
+    .decisao {
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+    .filtros-baixo {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(220px, 320px);
+      gap: 12px 16px;
+      align-items: end;
+    }
+    .grade { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+    .zonas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  @media (forced-colors: active) {
+    :focus-visible { outline-color: Highlight; }
+    #zona button[aria-pressed="true"],
+    #marcos button[aria-pressed="true"],
+    #tipos button[aria-pressed="true"] {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+  /* Alliance visual */
+
+  :root {
+    --fundo: #050C09;
+    --superficie: #0B1510;
+    --borda: #22332A;
+    --linha: rgba(243, 248, 244, 0.09);
+    --texto: #F3F8F4;
+    --fraco: #7E9789;
+    --ouro: #F0A202;
+    --ouro-fundo: #B87A18;
+    --ouro-suave: rgba(240, 162, 2, 0.16);
+    --tinta: #140C02;
+    --hover: #16261D;
+    --acento: #63D5A0;
+    --acento-suave: rgba(99, 213, 160, 0.14);
+    --alerta: #FF7A7A;
+  }
+
+  html, body {
+    background:
+      radial-gradient(1100px 480px at 8% -12%, #143528 0%, transparent 58%),
+      radial-gradient(800px 360px at 100% 0%, #10261c 0%, transparent 52%),
+      var(--fundo);
+    font-family: "Source Sans 3", "Segoe UI", sans-serif;
+  }
+
+  h1, h2, .ouro, .marco, #ficha-nome {
+    font-family: Oxanium, "Source Sans 3", sans-serif;
+    letter-spacing: -0.03em;
+  }
+
+  .topo {
+    background: rgba(5, 12, 9, 0.88);
+    backdrop-filter: blur(14px);
+  }
+
+  h1 { font-size: clamp(1.35rem, 2vw, 1.7rem); font-weight: 800; }
+  h1::before {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    background: linear-gradient(160deg, var(--ouro), var(--ouro-fundo));
+  }
+
+  .bloco {
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 22px;
+    padding: 16px;
+  }
+
+  .decisao .bloco:last-child { box-shadow: inset 3px 0 0 var(--acento); }
+
+  .campo-linha {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .campo-linha .combo { flex: 1 1 auto; }
+
+  #limpar-uso {
+    min-height: 44px;
+    padding: 8px 12px;
+    background: transparent;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    font-weight: 600;
+  }
+
+  #limpar-uso:hover { border-color: var(--ouro); }
+
+  #sugestoes button, .sugestao {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .sug-ouro { color: var(--ouro); font-variant-numeric: tabular-nums; }
+
+  [aria-selected="true"] { background: var(--hover); }
+
+  #zona button[aria-pressed="true"] {
+    background: var(--acento);
+    color: #062116;
+    border-color: var(--acento);
+  }
+
+  #tipos button {
+    background: color-mix(in srgb, var(--cor, var(--borda)) 16%, var(--superficie));
+    color: var(--texto);
+    border-color: color-mix(in srgb, var(--cor, var(--borda)) 55%, var(--borda));
+  }
+
+  #tipos button[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--cor) 34%, #101C16);
+    color: var(--texto);
+    border-color: var(--cor);
+  }
+
+  .icone { width: 16px; height: 16px; flex: 0 0 auto; display: block; }
+  #tipos .icone { width: 18px; height: 18px; }
+
+  .faixa { color: var(--fraco); font-size: 0.92rem; }
+
+  #usando.card, #recomendado.card {
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    min-height: 132px;
+  }
+
+  #usando:empty, #recomendado:empty {
+    display: flex;
+    border: 1px dashed var(--borda);
+    border-radius: 16px;
+    background: #0b1510;
+    padding: 16px;
+  }
+
+  #grade { margin-top: 4px; }
+
+  #grade .card {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    min-height: 248px;
+    padding: 16px 14px 18px;
+    border-radius: 16px;
+    position: relative;
+  }
+
+  #grade .miolo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+  }
+
+  #usando .card, #recomendado .card {
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+    width: 100%;
+    padding: 12px;
+    border-radius: 16px;
+  }
+
+  #usando .miolo, #recomendado .miolo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    width: auto;
+    min-width: 0;
+    flex: 1;
+  }
+
+  #usando .tipos, #recomendado .tipos { justify-content: flex-start; }
+
+  .sprite, #grade img, .iniciais {
+    width: 104px;
+    height: 104px;
+    object-fit: contain;
+    image-rendering: auto;
+    background: radial-gradient(circle at 50% 46%, #f4fbf6 0%, #b7d7c6 46%, #1a3328 78%);
+    border-radius: 18px;
+  }
+
+  @media (min-width: 721px) {
+    .filtros-baixo { grid-template-columns: 1fr !important; }
+  }
+
+  .iniciais {
+    display: grid;
+    place-items: center;
+    color: var(--ouro);
+    font-family: Oxanium, sans-serif;
+    font-weight: 800;
+  }
+
+  .iniciais[hidden] { display: none !important; }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 24px;
+    padding: 1px 8px 1px 6px;
+    border: 1px solid color-mix(in srgb, var(--cor) 50%, var(--borda));
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--cor) 16%, transparent);
+    color: var(--texto);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .pill .icone { width: 14px; height: 14px; }
+
+  .marco {
+    margin-top: 8px;
+    color: var(--ouro);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  button.card.recomendado { border-color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento); }
+  button.card.cacando { box-shadow: inset 3px 0 0 var(--ouro); }
+
+  #grade .card[data-marco="lenda"] { box-shadow: inset 0 3px 0 var(--ouro); }
+  #grade .card[data-marco="elite"] { box-shadow: inset 0 3px 0 var(--acento); }
+  #grade .card[data-marco="forte"] { box-shadow: inset 0 3px 0 #81B9EF; }
+  #grade .card[data-marco="solido"] { box-shadow: inset 0 3px 0 #8FA79A; }
+  #grade .card[data-marco="miudo"] { box-shadow: inset 0 3px 0 #2A3C32; }
+
+  .drop-texto {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    align-items: baseline;
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  .drop-texto .item { font-weight: 700; flex: 1 1 160px; }
+  .drop-texto .chance, .drop-texto .qtd, .drop-texto .preco { color: var(--fraco); }
+  .drop-texto .parte { color: var(--ouro); margin-left: auto; font-variant-numeric: tabular-nums; }
+
+  .zonas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .zona-num {
+    display: grid;
+    gap: 2px;
+    padding: 10px;
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    background: #0b1510;
+  }
+
+  .zona-num.ativa { border-color: var(--acento); }
+  .zona-num .rotulo { color: var(--fraco); font-size: 0.8rem; }
+  .zona-num .ouro { margin: 0; font-size: 1.05rem; }
+
+  .ficha-hero {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .drops-titulo { margin: 16px 0 0; font-size: 0.95rem; }
+
+  #ficha { border-radius: 18px; }
+  #ficha::backdrop { background: rgba(5, 12, 9, 0.78); }
+
+  .nota {
+    color: var(--fraco);
+    font-size: 0.9rem;
+    max-width: 68ch;
+  }
+
+  button.card {
+    display: flex;
+    height: auto;
+  }
+
+  button.card > img,
+  button.card > .iniciais {
+    width: 104px;
+    height: 104px;
+    grid-row: auto;
+    grid-column: auto;
+    background: radial-gradient(circle at 50% 46%, #f4fbf6 0%, #b7d7c6 46%, #1a3328 78%);
+    border-radius: 18px;
+  }
+
+  h2, .nome { font-weight: 700; }
+  h2 { font-size: 1.2rem; }
+
+  #tipos { flex-wrap: wrap; overflow: visible; }
+  #tipos button { min-height: 40px; padding: 4px 12px; }
+  #tipos .amostra { display: none; }
+
+  .decisao .bloco:last-child { box-shadow: none; }
+  button.card.recomendado { border-color: var(--borda); box-shadow: inset 3px 0 0 var(--acento); }
+  button.card.cacando { box-shadow: inset 3px 0 0 var(--ouro); }
+
+  .sprite,
+  #grade img,
+  .iniciais,
+  button.card > img,
+  button.card > .iniciais {
+    background: radial-gradient(circle at 50% 40%, #1e3830 0%, #0c1914 72%);
+    box-shadow: inset 0 0 0 1px var(--borda);
+  }
+
+  .marco { color: #6E8B7E; }
+  .card[data-marco="lenda"] .marco { color: var(--ouro); }
+  .card[data-marco="elite"] .marco { color: var(--acento); }
+  .card[data-marco="forte"] .marco { color: #81B9EF; }
+  .card[data-marco="solido"] .marco { color: var(--fraco); }
+  .card[data-marco="miudo"] .marco { color: #6E8B7E; }
+  #grade .card[data-marco="miudo"] { box-shadow: inset 0 3px 0 #6E8B7E; }
+
+  .ficha-hero { align-items: flex-end; }
+
+  @media (min-width: 721px) {
+    .decisao .bloco {
+      display: grid;
+      grid-template-rows: auto 74px minmax(132px, auto);
+      align-items: stretch;
+      gap: 12px;
+    }
+    .decisao .bloco > h2 { grid-row: 1; margin: 0; }
+    .decisao .bloco > .campo,
+    .decisao .bloco > #motivo { grid-row: 2; margin: 0; align-self: end; }
+    .decisao .bloco > #usando,
+    .decisao .bloco > #recomendado { grid-row: 3; }
+  }
+
+  @media (max-width: 720px) {
+    .zonas { grid-template-columns: 1fr; }
+    #grade .card { min-height: 0; }
+    .decisao { grid-template-columns: 1fr; }
+    #marcos { flex-wrap: wrap; overflow: visible; }
+    #tipos { flex-wrap: wrap; overflow: visible; }
+    #usando button.card,
+    #recomendado button.card { flex-direction: row; text-align: left; }
+    #usando .miolo,
+    #recomendado .miolo { align-items: flex-start; }
+    #usando button.card > img,
+    #recomendado button.card > img,
+    #usando .sprite,
+    #recomendado .sprite { width: 72px; height: 72px; }
+    .drop-texto {
+      display: grid;
+      grid-template-columns: auto auto auto minmax(0, 1fr);
+      column-gap: 8px;
+    }
+    .drop-texto .item { grid-column: 1 / -1; }
+    .drop-texto .parte { margin-left: 0; justify-self: end; }
+  }
+
+
+  .conta {
+    padding: 22px;
+    background:
+      radial-gradient(circle at 0 0, rgba(63, 190, 138, 0.08), transparent 42%),
+      var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 22px;
+  }
+
+  .conta h2 { margin: 0; font-size: 1.35rem; }
+
+  .veredito {
+    margin: 10px 0 16px;
+    max-width: 78ch;
+    color: var(--texto);
+    font-size: 1.05rem;
+    line-height: 1.5;
+  }
+
+  .conta-grade {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+  }
+
+  .conta input[type="number"] {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 6px;
+    padding: 10px 12px;
+    background: var(--fundo);
+    color: var(--texto);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    font: inherit;
+  }
+
+  .conta-forma, #forma, .atalhos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .conta-forma { margin-top: 14px; }
+
+  #forma button, .atalhos button {
+    min-height: 44px;
+    padding: 8px 14px;
+    background: transparent;
+    color: var(--texto);
+    border: 1px solid var(--borda);
+    border-radius: 999px;
+    font-weight: 650;
+  }
+
+  #forma button[aria-pressed="true"] {
+    background: var(--acento);
+    color: #062117;
+    border-color: var(--acento);
+  }
+
+  .formula {
+    margin: 14px 0 0;
+    max-width: 78ch;
+    color: var(--fraco);
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+
+  .ouro-grande {
+    margin: 2px 0 8px;
+    color: var(--ouro);
+    font-family: Oxanium, sans-serif;
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  .ouro-hora {
+    margin: 10px 0 2px;
+    padding-top: 10px;
+    border-top: 1px solid var(--borda);
+    color: var(--ouro);
+    font-family: "Chakra Petch", Oxanium, sans-serif;
+    font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .split {
+    display: block;
+    height: 10px;
+    margin: 8px 0;
+    border-radius: 999px;
+    background: var(--ouro);
+    overflow: hidden;
+  }
+
+  .split-firme {
+    display: block;
+    height: 100%;
+    background: var(--acento);
+  }
+
+  #balanco { margin-top: 16px; }
+
+  #motivo {
+    color: var(--texto);
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  @media (max-width: 720px) {
+    .conta { padding: 16px; }
+    .conta-grade { grid-template-columns: 1fr 1fr; }
+  }
+
+
+  #so-fraqueza {
+    min-height: 44px;
+    margin-top: 12px;
+    padding: 8px 14px;
+    background: transparent;
+    color: var(--texto);
+    border: 1px solid var(--borda);
+    border-radius: 999px;
+    font-weight: 650;
+  }
+
+  #so-fraqueza[aria-pressed="true"] {
+    background: var(--acento);
+    color: #062117;
+    border-color: var(--acento);
+  }
+
+  .vantagem {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 8px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(63, 190, 138, 0.16);
+    color: var(--acento);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .ficha-topo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  #ficha-forma { display: flex; gap: 8px; margin-left: auto; }
+
+  #ficha-forma button {
+    min-height: 44px;
+    padding: 8px 14px;
+    background: transparent;
+    color: var(--texto);
+    border: 1px solid var(--borda);
+    border-radius: 999px;
+    font-weight: 650;
+  }
+
+  #ficha-forma button[aria-pressed="true"] {
+    background: var(--acento);
+    color: #062117;
+    border-color: var(--acento);
+  }
+
+  #fechar { margin-left: 0; }
+  .por-kill {
+    margin: 2px 0 0;
+    color: var(--acento);
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .forma-tag {
+    margin: 0;
+    color: var(--ouro);
+    font-family: "Chakra Petch", Oxanium, sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  /* Camada visual: OLED escuro, ouro e verde. Chakra Petch nos numeros.
+     Movimento curto, sem deslocar o layout. Sem roxo. */
+
+  h1, h2, .ouro, .marco, #ficha-nome, .ouro-grande, .iniciais {
+    font-family: "Chakra Petch", Oxanium, "Source Sans 3", sans-serif;
+  }
+
+  #zona { flex-wrap: wrap; max-width: 100%; }
+  #zona button { flex: 1 1 7.2rem; min-width: 0; }
+
+  .topo {
+    background: rgba(5, 12, 9, 0.78);
+    border-bottom-color: color-mix(in srgb, var(--ouro) 28%, var(--borda));
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  }
+
+  h1::before {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px rgba(226, 176, 74, 0.18);
+  }
+
+  .conta {
+    background:
+      radial-gradient(420px 180px at 100% 0%, rgba(226, 176, 74, 0.1), transparent 60%),
+      radial-gradient(circle at 0 0, rgba(63, 190, 138, 0.12), transparent 42%),
+      var(--superficie);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+  }
+
+  .conta input[type="number"]:focus {
+    border-color: var(--ouro);
+    box-shadow: 0 0 0 3px rgba(226, 176, 74, 0.2);
+  }
+
+  #balanco {
+    margin-top: 18px;
+    padding: 14px 16px 16px;
+    border: 1px solid color-mix(in srgb, var(--ouro) 35%, var(--borda));
+    border-radius: 16px;
+    background: #0b1510;
+  }
+
+  .ouro-grande {
+    font-family: "Chakra Petch", Oxanium, sans-serif;
+    text-shadow: 0 0 18px rgba(226, 176, 74, 0.28);
+  }
+
+  .split { height: 12px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35); }
+
+  #zona button,
+  #forma button,
+  .atalhos button,
+  #marcos button,
+  #so-fraqueza,
+  #limpar-uso,
+  #fechar,
+  #tipos button {
+    transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+  }
+
+  #zona button:active,
+  #forma button:active,
+  .atalhos button:active,
+  #marcos button:active,
+  #tipos button:active,
+  #so-fraqueza:active,
+  button.card:active {
+    transform: translateY(1px);
+  }
+
+  #grade .card {
+    transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+    animation: subir 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  #grade .card:nth-child(1) { animation-delay: 0.02s; }
+  #grade .card:nth-child(2) { animation-delay: 0.05s; }
+  #grade .card:nth-child(3) { animation-delay: 0.08s; }
+  #grade .card:nth-child(4) { animation-delay: 0.11s; }
+  #grade .card:nth-child(5) { animation-delay: 0.14s; }
+  #grade .card:nth-child(6) { animation-delay: 0.17s; }
+  #grade .card:nth-child(7) { animation-delay: 0.2s; }
+  #grade .card:nth-child(8) { animation-delay: 0.23s; }
+
+  #grade .card::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 46%;
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgba(232, 243, 236, 0.05), transparent);
+    pointer-events: none;
+  }
+
+  #grade .card:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--ouro) 48%, var(--borda));
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28), inset 0 3px 0 var(--ouro);
+  }
+
+  #grade .card[data-marco="elite"]:hover { box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28), inset 0 3px 0 var(--acento); }
+  #grade .card[data-marco="forte"]:hover { box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28), inset 0 3px 0 #81B9EF; }
+  #grade .card[data-marco="solido"]:hover { box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28), inset 0 3px 0 #8FA79A; }
+  #grade .card[data-marco="miudo"]:hover { box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28), inset 0 3px 0 #2A3C32; }
+
+  #grade .card img,
+  #usando img,
+  #recomendado img {
+    transition: transform 220ms ease;
+  }
+
+  #grade .card:hover img { transform: scale(1.06); }
+
+  #usando .card,
+  #recomendado .card {
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+  }
+
+  #recomendado .card:hover,
+  #usando .card:hover {
+    border-color: color-mix(in srgb, var(--acento) 70%, var(--borda));
+  }
+
+  #ficha::backdrop {
+    background: rgba(2, 6, 4, 0.72);
+    backdrop-filter: blur(6px);
+  }
+
+  @keyframes subir {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #grade .card,
+    #grade .card img,
+    #zona button,
+    #forma button,
+    .atalhos button,
+    #marcos button,
+    #tipos button,
+    button.card {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
+
+  /* palco: referência de clima, não cópia do PKA Tools */
+  .palco {
+    border-color: color-mix(in srgb, var(--ouro) 62%, var(--borda));
+    background:
+      radial-gradient(380px 220px at 92% 18%, rgba(226, 176, 74, 0.14), transparent 62%),
+      var(--superficie);
+    box-shadow: inset 0 1px 0 rgba(226, 176, 74, 0.55);
+  }
+
+  .palco > h2 {
+    margin: 0;
+    color: var(--ouro);
+    font-family: "Chakra Petch", Oxanium, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  #recomendado .card {
+    align-items: center;
+    min-height: 188px;
+    padding: 4px 0 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+
+  #recomendado img,
+  #recomendado .sprite,
+  #recomendado .iniciais {
+    width: 168px;
+    height: 168px;
+    background: none;
+    box-shadow: none;
+  }
+
+  #recomendado .nome {
+    font-family: "Chakra Petch", Oxanium, sans-serif;
+    font-size: clamp(1.7rem, 3vw, 2.35rem);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  #recomendado .ouro,
+  #recomendado .por-kill {
+    display: inline-flex;
+    width: fit-content;
+    margin-top: 10px;
+    padding: 5px 12px;
+    border: 1px solid var(--ouro);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ouro) 14%, transparent);
+    color: var(--ouro);
+    font-family: "Chakra Petch", Oxanium, sans-serif;
+    font-size: 1.05rem;
+    line-height: 1.2;
+  }
+
+  #recomendado .miolo:has(.por-kill) > .ouro { display: none; }
+
+  #recomendado .drop,
+  #recomendado .split,
+  #recomendado .marco { display: none; }
+
+  #motivo {
+    max-width: 48ch;
+    margin: 0;
+    color: var(--fraco);
+    font-size: 0.98rem;
+    line-height: 1.4;
+  }
+
+  .pill { color: color-mix(in srgb, var(--cor) 68%, #f4fff8); }
+
+  #tipos button { color: color-mix(in srgb, var(--cor) 62%, #f4fff8); }
+
+  .conta {
+    box-shadow: inset 0 1px 0 rgba(226, 176, 74, 0.4);
+  }
+
+  .dex {
+    padding-top: 4px;
+    border-top: 1px solid var(--borda);
+  }
+
+  @media (min-width: 721px) {
+    .decisao { grid-template-columns: minmax(260px, 0.82fr) minmax(0, 1.28fr); }
+    .decisao .palco {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      grid-template-rows: none;
+    }
+    .decisao .palco > h2,
+    .decisao .palco > #recomendado,
+    .decisao .palco > #motivo { grid-row: auto; align-self: stretch; }
+    #zona { flex-flow: row nowrap; width: auto; }
+    #zona button { flex: 0 0 auto; min-width: 108px; }
+  }
+
+  @media (max-width: 720px) {
+    #recomendado img,
+    #recomendado .sprite,
+    #recomendado .iniciais { width: 112px; height: 112px; }
+    #recomendado .card { min-height: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .palco, #recomendado .card { transition: none; }
+  }
+
+  /* Farm por item: duas faixas de raridade, mesma zona e forma */
+  .itens {
+    display: grid;
+    gap: 12px;
+    padding: 22px;
+    background:
+      radial-gradient(420px 180px at 100% 0%, rgba(226, 176, 74, 0.1), transparent 60%),
+      var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 22px;
+    box-shadow: inset 0 1px 0 rgba(226, 176, 74, 0.4);
+  }
+
+  .itens h2 { font-size: 1.35rem; }
+
+  #classe-item { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  #ordem-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #ordem-item .rotulo {
+    margin: 0 2px 0 0;
+    color: var(--fraco);
+    font-size: 0.85rem;
+  }
+
+  #ordem-item button {
+    min-height: 38px;
+    padding: 6px 14px;
+    background: transparent;
+    color: var(--texto);
+    border: 1px solid var(--borda);
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  #ordem-item button:hover:not([aria-pressed="true"]) { border-color: var(--ouro); }
+
+  #ordem-item button[aria-pressed="true"] {
+    background: var(--acento);
+    color: #062116;
+    border-color: var(--acento);
+  }
+
+  #classe-item button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 16px;
+    background: var(--fundo);
+    color: var(--texto);
+    border: 1px solid var(--borda);
+    border-radius: 999px;
+    font-weight: 650;
+  }
+
+  #classe-item button:hover:not([aria-pressed="true"]) { border-color: var(--ouro); }
+
+  #classe-item button[aria-pressed="true"] {
+    background: var(--ouro);
+    color: var(--tinta);
+    border-color: var(--ouro);
+  }
+
+  #classe-item button[aria-pressed="true"] .contagem { color: var(--tinta); }
+
+  .itens-lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+
+  .item-linha {
+    background: #0b1510;
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .item-linha:hover { border-color: color-mix(in srgb, var(--ouro) 42%, var(--borda)); }
+
+  .item-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 6px 14px;
+    width: 100%;
+    padding: 12px 14px;
+    background: transparent;
+    color: var(--texto);
+    border: 0;
+    text-align: left;
+    font: inherit;
+  }
+
+  .item-head .it-nome {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    overflow-wrap: break-word;
+  }
+
+  .it-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 7px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.5;
+  }
+
+  .it-chip-boost {
+    border: 1px solid color-mix(in srgb, var(--ouro) 50%, var(--borda));
+    background: var(--ouro-suave);
+    color: var(--ouro);
+  }
+
+  .it-chip-talento {
+    border: 1px solid color-mix(in srgb, var(--acento) 50%, var(--borda));
+    background: var(--acento-suave);
+    color: var(--acento);
+  }
+
+  .item-head .it-fonte {
+    color: var(--acento);
+    font-size: 0.9rem;
+    overflow-wrap: break-word;
+  }
+
+  .item-head .it-chance {
+    color: var(--fraco);
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .item-head .it-valor {
+    color: var(--ouro);
+    font-family: "Chakra Petch", Oxanium, sans-serif;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .item-fontes {
+    margin: 0;
+    padding: 0 14px 12px;
+    list-style: none;
+    display: grid;
+    gap: 4px;
+  }
+
+  .item-fontes[hidden] { display: none !important; }
+
+  .item-fontes li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--borda) 22%, transparent);
+    font-size: 0.86rem;
+  }
+
+  .item-fontes .ft-poke { font-weight: 700; }
+  .item-fontes .ft-zona { color: var(--acento); }
+  .item-fontes .ft-chance { color: var(--fraco); margin-left: auto; font-variant-numeric: tabular-nums; }
+
+  .item-head[aria-expanded="true"] { background: color-mix(in srgb, var(--ouro) 8%, transparent); }
+
+  #itens-vazio { color: var(--fraco); }
+  #itens-vazio[hidden] { display: none !important; }
+
+  .it-valor-caixa {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .it-conf {
+    color: var(--fraco);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  .it-conf-fraca {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 7px;
+    border: 1px solid color-mix(in srgb, var(--alerta, #E07A72) 55%, var(--borda));
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--alerta, #E07A72) 16%, transparent);
+    color: var(--alerta, #E07A72);
+  }
+
+  .selo-market {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    padding: 2px 10px;
+    border: 1px solid color-mix(in srgb, var(--ouro) 42%, var(--borda));
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ouro) 12%, transparent);
+    color: var(--ouro);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  .selo-market[hidden] { display: none !important; }
+
+  @media (max-width: 720px) {
+    .item-linha .it-valor-caixa { align-items: flex-start; text-align: left; }
+  }
+
+  @media (max-width: 720px) {
+    .itens { padding: 16px; }
+    .item-head {
+      grid-template-columns: 1fr auto;
+      gap: 4px 12px;
+    }
+    .item-head .it-fonte { grid-column: 1 / -1; }
+    .item-head .it-chance { text-align: left; }
+  }
+
+  /* ===== Acabamento PKA Tools ===== */
+
+  /* Topo com hairline e vidro, igual a barra do PKA */
+  .topo {
+    border-bottom: 1px solid var(--linha);
+  }
+
+  /* PainEis achatados e elevados: fundo sOlido + sombra, sem os brilhos antigos */
+  .bloco,
+  .conta,
+  .itens {
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 16px;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.025) inset, 0 16px 36px rgba(0, 0, 0, 0.28);
+  }
+
+  /* CabeCalhos de seCAo com o cIrculo numerado dourado do PKA */
+  main { counter-reset: secao; }
+  .bloco > h2,
+  .conta > h2,
+  .itens > h2,
+  .dex > h2 {
+    counter-increment: secao;
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+    padding-left: 42px;
+  }
+  .bloco > h2::before,
+  .conta > h2::before,
+  .itens > h2::before,
+  .dex > h2::before {
+    content: counter(secao);
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--ouro) 50%, var(--borda));
+    background: var(--ouro-suave);
+    color: var(--ouro);
+    font-family: Oxanium, "Source Sans 3", sans-serif;
+    font-weight: 800;
+    font-size: 0.95rem;
+    line-height: 1;
+  }
+
+  /* Inputs arredondados com foco em menta, como os campos do PKA */
+  input[type="text"],
+  input[type="search"],
+  .conta input[type="number"] {
+    border-radius: 12px;
+    background: var(--fundo);
+  }
+  input[type="text"]:focus,
+  input[type="search"]:focus,
+  .conta input[type="number"]:focus {
+    border-color: var(--acento);
+    box-shadow: 0 0 0 3px var(--acento-suave);
+    outline: none;
+  }
+
+  /* Trilhos segmentados (zona/forma) com fundo de pista e pIlula ativa */
+  #zona,
+  .conta-forma #forma {
+    background: var(--fundo);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .conta-forma #forma button,
+  #zona button {
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+  }
+  .conta-forma #forma button[aria-pressed="true"] {
+    background: var(--acento);
+    color: #06251A;
+  }
+
+  /* Cartoes da grade e tiles de item com borda hairline */
+  #grade .card,
+  .item-linha {
+    border-color: var(--borda);
+  }
+  #grade .card:hover,
+  .item-linha:hover {
+    border-color: color-mix(in srgb, var(--acento) 45%, var(--borda));
+  }
+
+  /* Divisor da seCAo Ouro na zona mais discreto */
+  .dex { border-top: 1px solid var(--linha); }
+
+  /* ===== Barra fina, hero com foto e dock (identico PKA) ===== */
+
+  .topo-miolo {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 16px;
+    padding: 10px 16px;
+  }
+
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    text-decoration: none;
+    color: var(--texto);
+    font-family: Oxanium, "Source Sans 3", sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    flex: 0 0 auto;
+  }
+  .logo-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    background: linear-gradient(160deg, var(--ouro), var(--ouro-fundo));
+    box-shadow: 0 0 14px rgba(240, 162, 2, 0.4);
+    flex: 0 0 auto;
+  }
+  .logo-nome { font-size: 1.05rem; }
+
+  .selo-market { margin-left: auto; }
+
+  .topo-nav { display: none; }
+  @media (min-width: 721px) {
+    .topo-nav {
+      display: flex;
+      gap: 2px;
+      margin-left: 6px;
+    }
+    .topo-nav a {
+      padding: 7px 12px;
+      border-radius: 9px;
+      color: var(--fraco);
+      text-decoration: none;
+      font-weight: 650;
+      font-size: 0.92rem;
+      transition: color 150ms ease, background 150ms ease;
+    }
+    .topo-nav a:hover { color: var(--texto); background: var(--hover); }
+  }
+
+  .hero {
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--linha);
+  }
+  .hero-foto {
+    position: absolute;
+    inset: 0;
+    background: url("hero-bg.jpg") center 32% / cover no-repeat;
+  }
+  .hero-foto::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(5, 12, 9, 0.78) 0%, rgba(5, 12, 9, 0.35) 55%, transparent 100%),
+      linear-gradient(180deg, rgba(5, 12, 9, 0.3) 0%, rgba(5, 12, 9, 0.68) 58%, var(--fundo) 100%);
+  }
+  .hero-miolo {
+    position: relative;
+    z-index: 1;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: clamp(36px, 7vw, 76px) 16px clamp(22px, 4vw, 36px);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .hero-sobre {
+    margin: 0;
+    color: var(--ouro);
+    font-family: Oxanium, "Source Sans 3", sans-serif;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 6vw, 3.4rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+  }
+  .hero h1::before { display: none; }
+  .hero-linha {
+    margin: 0;
+    color: var(--texto);
+    opacity: 0.86;
+    font-size: clamp(0.95rem, 2vw, 1.15rem);
+    max-width: 60ch;
+  }
+  .hero #zona {
+    width: auto;
+    max-width: 440px;
+    margin-top: 10px;
+    background: rgba(5, 12, 9, 0.55);
+    backdrop-filter: blur(8px);
+  }
+
+  .dock { display: none; }
+  @media (max-width: 720px) {
+    .dock {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      background: rgba(5, 12, 9, 0.92);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--linha);
+    }
+    .dock a {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 2px;
+      border-radius: 10px;
+      color: var(--fraco);
+      text-decoration: none;
+      font-size: 0.68rem;
+      font-weight: 650;
+    }
+    .dock a:active { background: var(--hover); color: var(--acento); }
+    .dock svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    main { padding-bottom: 86px; }
+  }
+
+  :target { scroll-margin-top: 64px; }
+
+  /* Chips de boost/talento tambEm na ficha do Pokemon */
+  .drop-texto .item {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+  }
+
+  /* Campos de busca com lupa, igual aos do PKA */
+  #q,
+  #busca-uso,
+  #busca-item {
+    background-color: var(--fundo);
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237E9789' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.3-4.3'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 13px center;
+    background-size: 18px;
+    padding-left: 42px;
+  }
+
+  /* ===== Contadores no topo (caixas do PKA) ===== */
+  .topo-stats {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+    padding: 0;
+    background: transparent;
+    border: 0;
+  }
+  .topo-stats .stat {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    padding: 5px 11px;
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    line-height: 1.1;
+  }
+  .topo-stats .stat-rotulo {
+    color: var(--fraco);
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .topo-stats .stat-valor {
+    color: var(--ouro);
+    font-family: Oxanium, "Source Sans 3", sans-serif;
+    font-weight: 800;
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 440px) {
+    .topo-stats .stat:first-child { display: none; }
+    .topo-stats .stat { padding: 4px 8px; }
+  }
+
+  /* ===== Caixa de dica (igual ao aviso do PKA) ===== */
+  .dica {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--ouro-suave);
+    border: 1px solid color-mix(in srgb, var(--ouro) 38%, var(--borda));
+    border-radius: 14px;
+  }
+  .dica[hidden] { display: none !important; }
+  .dica-ico {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+    fill: none;
+    stroke: var(--ouro);
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .dica p { margin: 0; color: var(--texto); font-size: 0.95rem; line-height: 1.45; }
+  .dica p b { color: var(--ouro); font-weight: 700; }
+  .dica #dica-fechar {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    margin: -4px -4px 0 auto;
+    display: grid;
+    place-items: center;
+    background: transparent;
+    color: var(--fraco);
+    border: 0;
+    border-radius: 8px;
+    font-size: 1.3rem;
+    line-height: 1;
+  }
+  .dica #dica-fechar:hover { color: var(--texto); background: var(--hover); }
+
+  /* ===== Busca grande na seCAo de itens ===== */
+  .itens-busca { margin: 2px 0 4px; }
+  #busca-item {
+    width: 100%;
+    min-height: 48px;
+    border-radius: 12px;
+    font-size: 1rem;
+  }
+
+  /* ===== Farm por item em grade de cards (tiles PKA) ===== */
+  .itens-lista {
+    grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
+    align-items: start;
+  }
+  .item-head {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    padding: 14px;
+    min-height: 118px;
+  }
+  .item-head .it-nome { font-size: 1.02rem; }
+  .item-head .it-fonte { order: 2; }
+  .item-head .it-chance {
+    order: 3;
+    text-align: left;
+    color: var(--fraco);
+  }
+  .item-head .it-valor-caixa {
+    order: 4;
+    margin-top: auto;
+    padding-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-top: 1px solid var(--linha);
+  }
+  .item-head .it-valor { font-size: 1.15rem; }
+  .item-head[aria-expanded="true"] { background: var(--ouro-suave); }
+
+  @media (max-width: 720px) {
+    .itens-lista { grid-template-columns: 1fr 1fr; }
+    .item-head {
+      display: flex;
+      min-height: 124px;
+      padding: 12px;
+    }
+    .item-head .it-fonte { grid-column: auto; }
+    .item-head .it-chance { text-align: left; }
+    .item-head .it-nome { font-size: 0.95rem; }
+  }
+  @media (max-width: 420px) {
+    .itens-lista { grid-template-columns: 1fr; }
+  }
+
+  /* ===== Hero mais colado ao do PKA ===== */
+  .hero-foto { background-position: right 30%; }
+  .hero-miolo { padding-top: clamp(30px, 6vw, 60px); }
+
+  /* ===== Icones de item, consumidos do CDN do wiki (igual PKA) ===== */
+  .it-topo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .it-ico {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    background: var(--fundo);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+  }
+  .it-ico img {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+    image-rendering: -webkit-optimize-contrast;
+  }
+  .it-topo .it-nome { min-width: 0; }
+
+  .drop-ico {
+    flex: 0 0 auto;
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    margin-right: 2px;
+    background: var(--fundo);
+    border: 1px solid var(--borda);
+    border-radius: 7px;
+    vertical-align: middle;
+  }
+  .drop-ico img { width: 20px; height: 20px; object-fit: contain; }
+</style>
+</head>
+<body>
+<a class="pular" href="#q">Ir para a busca</a>
+<header class="topo">
+  <div class="topo-miolo">
+    <a class="logo" href="#topo">
+      <span class="logo-dot" aria-hidden="true"></span>
+      <span class="logo-nome">Alliance Farm</span>
+    </a>
+    <nav class="topo-nav" aria-label="Seções">
+      <a href="#topo">Topo</a>
+      <a href="#decisao">Hunt</a>
+      <a href="#conta">Conta</a>
+      <a href="#itens">Itens</a>
+      <a href="#dex">Ouro</a>
+    </nav>
+    <p id="selo-market" class="selo-market" hidden></p>
+  </div>
+</header>
+
+<section class="hero" id="topo">
+  <div class="hero-foto" aria-hidden="true"></div>
+  <div class="hero-miolo">
+    <p class="hero-sobre">Farm Alliance · PokeAlliance</p>
+    <h1>Alliance Farm</h1>
+    <p class="hero-linha">o que cai por kill, separado da média do item raro</p>
+    <div id="zona" role="group" aria-label="Zona">
+      <button type="button" data-zona="base" aria-pressed="true">Base</button>
+      <button type="button" data-zona="wildscape" aria-pressed="false">Wildscape</button>
+      <button type="button" data-zona="primal" aria-pressed="false">Primal</button>
+    </div>
+  </div>
+</section>
+
+<main>
+
+  <aside class="dica" id="dica" hidden>
+    <svg class="dica-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1h6c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>
+    <p>Os preços vêm do market lido direto do jogo. Toque num item do <b>Farm por item</b> pra ver todos os Pokémon que o dropam, e repare nos selos de <b>boost</b> e <b>talento</b>.</p>
+    <button type="button" id="dica-fechar" aria-label="Fechar dica">&times;</button>
+  </aside>
+
+  <div class="decisao" id="decisao">
+    <section class="bloco">
+      <h2>Pokémon que você usa</h2>
+      <div class="campo">
+        <label class="rotulo" for="busca-uso">Quem vai caçar</label>
+        <div class="campo-linha">
+          <div class="combo">
+            <input id="busca-uso" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugestoes" autocomplete="off" spellcheck="false" placeholder="Seu Pokémon">
+            <ul id="sugestoes" role="listbox" hidden></ul>
+          </div>
+          <button type="button" id="limpar-uso">Limpar</button>
+        </div>
+      </div>
+      <article id="usando" class="card" aria-live="polite"></article>
+    </section>
+    <section class="bloco palco">
+      <h2>Hunt sugerida</h2>
+      <article id="recomendado" class="card" aria-live="polite"></article>
+      <p id="motivo">O motivo entra quando houver um alvo para comparar.</p>
+    </section>
+  </div>
+  <section class="conta" id="conta" aria-label="Calculadora de farm">
+    <h2>Conta do seu farm</h2>
+    <p id="veredito" class="veredito">A conta entra quando a dex carrega.</p>
+    <div class="conta-grade">
+      <label class="rotulo" for="bonus-loot">Bônus de loot (%)
+        <input id="bonus-loot" type="number" min="0" max="500" step="0.5" inputmode="decimal" value="0">
+      </label>
+      <label class="rotulo" for="hazard">Hazard
+        <input id="hazard" type="number" min="0" max="30" step="1" inputmode="numeric" value="0">
+      </label>
+      <label class="rotulo" for="shiny-cada">1 shiny a cada
+        <input id="shiny-cada" type="number" min="1" step="1" inputmode="numeric" placeholder="ex. 33">
+      </label>
+      <label class="rotulo" for="kills">Kills da sessão
+        <input id="kills" type="number" min="1" step="1" inputmode="numeric" value="100">
+      </label>
+      <label class="rotulo" for="kills-hora">Kills por hora
+        <input id="kills-hora" type="number" min="0" step="10" inputmode="numeric" placeholder="ex. 1200">
+      </label>
+    </div>
+    <div class="conta-forma">
+      <div id="forma" role="group" aria-label="Forma">
+        <button type="button" data-forma="normal" aria-pressed="true">Normal</button>
+        <button type="button" data-forma="shiny" aria-pressed="false">Shiny</button>
+        <button type="button" data-forma="mega" aria-pressed="false">Mega</button>
+        <button type="button" data-forma="mistura" aria-pressed="false">Mistura</button>
+      </div>
+      <div class="atalhos" role="group" aria-label="Referência de shiny T1">
+        <button type="button" data-cada="50">1 a cada 50</button>
+        <button type="button" data-cada="33">1 a cada 33</button>
+      </div>
+      <p class="formula">1 a cada 50 e 1 a cada 33 são médias que jogadores mediram para shiny T1, com Shiny Charm de 25% e de 255%. Não é a regra do servidor. Ultra Rare, Lendário e Mythic só nascem no Primal.</p>
+    </div>
+    <p id="formula" class="formula"></p>
+    <div id="balanco"></div>
+  </section>
+  <noscript><p class="aviso">Ative o JavaScript para carregar a dex.</p></noscript>
+  <section class="itens" id="itens" aria-label="Farm por item">
+    <h2>Farm por item</h2>
+    <p id="itens-faixa" class="faixa">Onde cada item cai melhor na zona e forma de agora.</p>
+    <div class="itens-busca">
+      <input id="busca-item" type="search" placeholder="Buscar item (ex: fire stone)" autocomplete="off" spellcheck="false" enterkeyhint="search">
+    </div>
+    <div id="classe-item" role="group" aria-label="Raridade do item">
+      <button type="button" data-classe="raro" aria-pressed="true">Super raros<span class="contagem"></span></button>
+      <button type="button" data-classe="normal" aria-pressed="false">Normais (5% ou mais)<span class="contagem"></span></button>
+    </div>
+    <div id="ordem-item" role="group" aria-label="Ordenar itens">
+      <span class="rotulo">Ordenar</span>
+      <button type="button" data-ordem="valor-desc" aria-pressed="true">Mais caro</button>
+      <button type="button" data-ordem="valor-asc" aria-pressed="false">Mais barato</button>
+      <button type="button" data-ordem="kill" aria-pressed="false">Ouro por kill</button>
+    </div>
+    <ul id="lista-itens" class="itens-lista"></ul>
+    <p id="itens-vazio" role="status" hidden>Nenhum item nesta faixa.</p>
+  </section>
+  <section class="dex" id="dex">
+    <h2>Ouro na zona</h2>
+    <p id="faixa" class="faixa">Todos os marcos, do maior ouro por kill para o menor.</p>
+    <div id="marcos" role="group" aria-label="Marco de ouro">
+      <button type="button" data-marco="lenda" aria-pressed="false">Lenda<span class="contagem"></span></button>
+      <button type="button" data-marco="elite" aria-pressed="false">Elite<span class="contagem"></span></button>
+      <button type="button" data-marco="forte" aria-pressed="false">Forte<span class="contagem"></span></button>
+      <button type="button" data-marco="solido" aria-pressed="false">Sólido<span class="contagem"></span></button>
+      <button type="button" data-marco="miudo" aria-pressed="false">Miúdo<span class="contagem"></span></button>
+      <button type="button" data-marco="todos" aria-pressed="true">Todos<span class="contagem"></span></button>
+    </div>
+    <button type="button" id="so-fraqueza" aria-pressed="false">Só as fraquezas do seu Pokémon</button>
+    <div class="filtros-baixo">
+      <div id="tipos" role="group" aria-label="Tipo"></div>
+      <div class="campo">
+        <label class="rotulo" for="q">Buscar na grade</label>
+        <input id="q" type="search" placeholder="Pokémon ou drop" autocomplete="off" spellcheck="false" enterkeyhint="search">
+      </div>
+    </div>
+    <div id="grade" class="grade"></div>
+    <p id="vazio" role="status" hidden>Nenhum Pokémon com esses filtros.</p>
+  </section>
+  <p class="nota">425 Pokémon com drop na dex. 0,99% é a chance real: a dex chama isso de Muito Raro. A forma Shiny usa as 407 fichas capturadas e a forma Mega usa as 20. A mistura junta a normal com a shiny quando as duas existem. Deoxys, Groudon, Jirachi, Kyogre, Latias, Latios, Rayquaza e Regirock só têm ficha shiny. Charizard X e Charizard Y só têm ficha mega. Dark Wing e Brown Petal não têm anúncio no market, então entram com preço zero. Fora da dex: Empoleon, Electivire, Avalugg, Mudsdale. Na dex, sem ficha: Smeargle, Castform, Drapion, Croagunk.</p>
+</main>
+<dialog id="ficha" aria-labelledby="ficha-nome">
+  <div class="ficha-topo">
+    <h2 id="ficha-nome">Ficha</h2>
+    <div id="ficha-forma" role="group" aria-label="Versão do Pokémon">
+      <button type="button" data-ficha-forma="normal" aria-pressed="true">Normal</button>
+      <button type="button" data-ficha-forma="shiny" aria-pressed="false">Shiny</button>
+    </div>
+    <button type="button" id="fechar">Fechar</button>
+  </div>
+  <div id="ficha-corpo"></div>
+</dialog>
+
+<nav class="dock" aria-label="Navegação rápida">
+  <a href="#topo">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5"/><path d="M6 10.5V19h12v-8.5"/></svg>
+    <span>Topo</span>
+  </a>
+  <a href="#decisao">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3.3"/><path d="M12 1.6v3M12 19.4v3M1.6 12h3M19.4 12h3"/></svg>
+    <span>Hunt</span>
+  </a>
+  <a href="#conta">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8M8 11h3M8 15h3M15 11v6"/></svg>
+    <span>Conta</span>
+  </a>
+  <a href="#itens">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 7v10l8 4.5 8-4.5V7z"/><path d="M4 7l8 4.5L20 7M12 11.5V21.5"/></svg>
+    <span>Itens</span>
+  </a>
+  <a href="#dex">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3.2"/><path d="M5 6v6c0 1.8 3.1 3.2 7 3.2s7-1.4 7-3.2V6"/><path d="M5 12v6c0 1.8 3.1 3.2 7 3.2s7-1.4 7-3.2v-6"/></svg>
+    <span>Ouro</span>
+  </a>
+</nav>
+
+<script src="dados.js?v=20261222k"></script>
+<script src="shiny.js?v=20261222k"></script>
+<script src="calculo.js?v=20261222k"></script>
+<script src="utilidade.js?v=20261222k"></script>
+<script src="icones.js?v=20261222k"></script>
+<script src="app.js?v=20261222k"></script>
+</body>
+</html>

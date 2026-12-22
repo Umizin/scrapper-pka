@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm por ouro/hora</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; font: 16px/1.45 "Segoe UI", sans-serif; background: #12140f; color: #e7e2d4; }
+  main { max-width: 980px; margin: 0 auto; padding: 28px 20px 64px; }
+  h1 { font-size: 1.6rem; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 0; }
+  .meta, header p { color: #b7b09e; margin: 0; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #2c3124; }
+  th { color: #d6c27a; font-weight: 600; font-size: 0.85rem; }
+  td.num, th:nth-child(n+4) { text-align: right; font-variant-numeric: tabular-nums; }
+  .rank th:nth-child(1), .rank td:nth-child(1),
+  .rank th:nth-child(4), .rank td:nth-child(4),
+  .rank th:nth-child(5), .rank td:nth-child(5) { text-align: right; }
+  .mob { margin-top: 28px; background: #1b1e16; border: 1px solid #32382a; border-radius: 10px; padding: 14px 16px 8px; }
+  .mob header { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .aviso { background: #3a2e14; color: #f0d48a; padding: 10px 12px; border-radius: 8px; }
+  tr:hover td { background: #24281d; }
+</style>
+</head>
+<body>
+<main>
+  <h1>O que vale farmar</h1>
+  <p class="meta">Gerado em 2026-12-16 09:43 · 4 mobs · 505.540 ouro/h somados (spots diferentes, não simultâneos).</p>
+  
+  <table class="rank">
+    <thead><tr><th>#</th><th>Mob</th><th>Drop que mais paga</th><th>Kills/h</th><th>Ouro/h</th></tr></thead>
+    <tbody><tr><td class='num'>1</td><td>Pidgeot de Ferro</td><td>Garra de Ferro</td><td class='num'>510</td><td class='num'>205.020</td></tr><tr><td class='num'>2</td><td>Gengar Sombrio</td><td>Essencia Sombria</td><td class='num'>420</td><td class='num'>147.840</td></tr><tr><td class='num'>3</td><td>Espeon Prismatico</td><td>Token Prismatico</td><td class='num'>240</td><td class='num'>76.800</td></tr><tr><td class='num'>4</td><td>Alakazam Antigo</td><td>Fragmento Solar</td><td class='num'>280</td><td class='num'>75.880</td></tr></tbody>
+  </table>
+  <section class='mob'><header><h2>Pidgeot de Ferro</h2><p>205.020 ouro/h · 510 kills/h</p></header><table><thead><tr><th>Item</th><th>Chance %</th><th>Unid./h</th><th>Preço</th><th>Fonte</th><th>Ouro/h</th></tr></thead><tbody><tr><td>Garra de Ferro</td><td class='num'>12,00</td><td class='num'>61,20</td><td class='num'>1.800</td><td>maior compra</td><td class='num'>110.160</td></tr><tr><td>Pena Rara</td><td class='num'>18,00</td><td class='num'>91,80</td><td class='num'>800</td><td>maior compra</td><td class='num'>73.440</td></tr><tr><td>Fragmento Solar</td><td class='num'>6,00</td><td class='num'>30,60</td><td class='num'>700</td><td>maior compra</td><td class='num'>21.420</td></tr></tbody></table></section><section class='mob'><header><h2>Gengar Sombrio</h2><p>147.840 ouro/h · 420 kills/h</p></header><table><thead><tr><th>Item</th><th>Chance %</th><th>Unid./h</th><th>Preço</th><th>Fonte</th><th>Ouro/h</th></tr></thead><tbody><tr><td>Essencia Sombria</td><td class='num'>8,00</td><td class='num'>33,60</td><td class='num'>3.900</td><td>maior compra</td><td class='num'>131.040</td></tr><tr><td>Orbe Vazio</td><td class='num'>0,40</td><td class='num'>1,68</td><td class='num'>10.000</td><td>maior compra</td><td class='num'>16.800</td></tr></tbody></table></section><section class='mob'><header><h2>Espeon Prismatico</h2><p>76.800 ouro/h · 240 kills/h</p></header><table><thead><tr><th>Item</th><th>Chance %</th><th>Unid./h</th><th>Preço</th><th>Fonte</th><th>Ouro/h</th></tr></thead><tbody><tr><td>Token Prismatico</td><td class='num'>1,20</td><td class='num'>2,88</td><td class='num'>15.000</td><td>maior compra</td><td class='num'>43.200</td></tr><tr><td>Fragmento Solar</td><td class='num'>20,00</td><td class='num'>48,00</td><td class='num'>700</td><td>maior compra</td><td class='num'>33.600</td></tr></tbody></table></section><section class='mob'><header><h2>Alakazam Antigo</h2><p>75.880 ouro/h · 280 kills/h</p></header><table><thead><tr><th>Item</th><th>Chance %</th><th>Unid./h</th><th>Preço</th><th>Fonte</th><th>Ouro/h</th></tr></thead><tbody><tr><td>Fragmento Solar</td><td class='num'>25,00</td><td class='num'>70,00</td><td class='num'>700</td><td>maior compra</td><td class='num'>49.000</td></tr><tr><td>Nucleo Antigo</td><td class='num'>0,15</td><td class='num'>0,42</td><td class='num'>64.000</td><td>menor venda</td><td class='num'>26.880</td></tr></tbody></table></section>
+</main>
+</body>
+</html>
