@@ -14,8 +14,48 @@ from pathlib import Path
 from Xlib import X, display
 from Xlib.ext import xtest
 
-PID = 75701
-JANELA = 0x9800003
+def _achar_pid():
+    # O cliente real e o processo PokeAlliance_gl/_dx com maior RSS (o launcher
+    # e os helpers do Chromium tem o mesmo nome no cmdline, mas RSS pequeno).
+    melhor, melhor_rss = None, -1
+    try:
+        pids = subprocess.check_output(["pgrep", "-f", "PokeAlliance_"], text=True).split()
+    except subprocess.CalledProcessError:
+        raise SystemExit("cliente do jogo nao encontrado (esta aberto?)")
+    for p in pids:
+        try:
+            comm = Path(f"/proc/{p}/comm").read_text().strip()
+            if not comm.startswith("PokeAlliance_gl") and not comm.startswith("PokeAlliance_dx"):
+                continue
+            rss = 0
+            for linha in Path(f"/proc/{p}/status").read_text().splitlines():
+                if linha.startswith("VmRSS:"):
+                    rss = int(linha.split()[1])
+                    break
+            if rss > melhor_rss:
+                melhor, melhor_rss = int(p), rss
+        except (OSError, ValueError):
+            continue
+    if melhor is None:
+        raise SystemExit("processo do cliente (gl/dx) nao encontrado")
+    return melhor
+
+
+def _achar_janela():
+    try:
+        saida = subprocess.check_output(["wmctrl", "-l"], text=True)
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return 0
+    for linha in saida.splitlines():
+        # A janela do jogo e "PokeAlliance - <nick>"; exclui o launcher e
+        # abas de navegador/editor que tambem citam "PokeAlliance".
+        if "PokeAlliance - " in linha and "Cursor" not in linha and "Launcher" not in linha:
+            return int(linha.split()[0], 16)
+    return 0
+
+
+PID = _achar_pid()
+JANELA = _achar_janela()
 RAIZ = Path(__file__).resolve().parent
 SAIDA = RAIZ / "data" / "market_tela.csv"
 MARCA = b"You see "

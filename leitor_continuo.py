@@ -56,10 +56,17 @@ def main():
     sem_novidade = 0
     while not _parar:
         lote += 1
-        regioes = ler.mapas(0)
-        achadas = []
-        for blob in ler.ler_regioes(regioes):
-            achadas.extend(ler.ofertas_de(blob))
+        try:
+            regioes = ler.mapas(0)
+            achadas = []
+            for blob in ler.ler_regioes(regioes):
+                achadas.extend(ler.ofertas_de(blob))
+        except Exception as erro:
+            # Memoria muda sob os pes (jogo recarrega, mapa some). Nunca morre
+            # por isso: avisa, espera e tenta de novo.
+            print(f"... leitura falhou ({erro}), tento de novo.", flush=True)
+            time.sleep(INTERVALO)
+            continue
         novos = 0
         for oferta_id, item, vendedor, quantidade, preco in achadas:
             chave = oferta_id or (item, vendedor, quantidade, preco)
