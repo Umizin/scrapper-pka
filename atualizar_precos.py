@@ -127,7 +127,9 @@ def main():
 
     data_market = datetime.fromtimestamp(MARKET.stat().st_mtime).astimezone()
     farm = carregar(SITE / "dados.js", "window.FARM = ")
-    farm["gerado"] = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
+    # Carimba a data da captura (nao a da rodada): rodar de novo sem recapturar
+    # gera o mesmo arquivo, entao o guard de "nada mudou" do atualizar.sh funciona.
+    farm["gerado"] = data_market.isoformat(timespec="seconds")
     farm["mercado"] = {"ofertas": total_ofertas, "data": data_market.isoformat(timespec="seconds")}
     for poke in farm.get("pokemon", []):
         atualizar_pokemon(poke, med)
